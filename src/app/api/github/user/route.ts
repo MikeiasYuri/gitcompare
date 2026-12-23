@@ -1,19 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { fetchUserProfile } from '@/services/comparison-service';
+import { validateGitHubUsername } from '@/lib/comparison-usernames';
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
-  const username = searchParams.get('username');
+  const validated = validateGitHubUsername(searchParams.get('username'));
 
-  if (!username) {
+  if ('error' in validated) {
     return NextResponse.json(
-      { error: 'Username parameter is required' },
+      { error: validated.error },
       { status: 400 }
     );
   }
 
   try {
-    const profile = await fetchUserProfile(username);
+    const profile = await fetchUserProfile(validated.username);
     return NextResponse.json(profile);
   } catch (error) {
     console.error('User fetch error:', error);

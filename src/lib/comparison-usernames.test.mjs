@@ -1,6 +1,30 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { validateComparisonUsernames } from './comparison-usernames.ts';
+import { validateComparisonUsernames, validateGitHubUsername } from './comparison-usernames.ts';
+
+describe('validateGitHubUsername', () => {
+  it('rejects missing and whitespace-only inputs', () => {
+    for (const input of [null, '', '   ', '\t\n']) {
+      assert.deepEqual(validateGitHubUsername(input), {
+        error: 'Username parameter is required',
+      });
+    }
+  });
+
+  it('rejects invalid GitHub usernames', () => {
+    for (const username of ['-alice', 'alice-', 'ali--ce', 'ali_ce', 'ali/ce', 'ali ce', 'éclair', 'a'.repeat(40)]) {
+      assert.deepEqual(validateGitHubUsername(username), {
+        error: 'Username must be a valid GitHub username',
+      });
+    }
+  });
+
+  it('trims valid usernames and preserves their case', () => {
+    assert.deepEqual(validateGitHubUsername(' Octo-Cat '), { username: 'Octo-Cat' });
+    assert.deepEqual(validateGitHubUsername('a'), { username: 'a' });
+    assert.deepEqual(validateGitHubUsername('a'.repeat(39)), { username: 'a'.repeat(39) });
+  });
+});
 
 describe('validateComparisonUsernames', () => {
   it('rejects missing and whitespace-only inputs', () => {
